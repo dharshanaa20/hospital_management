@@ -1,0 +1,269 @@
+{% extends 'patients/base.html' %}
+
+{% block title %}Patients | CarePoint ERP{% endblock %}
+{% block page_title %}Patient Management{% endblock %}
+{% block breadcrumb %}Home / Patients{% endblock %}
+
+{% block content %}
+
+<div class="patient-heading">
+    <div>
+        <h2>Patient Management</h2>
+        <p>Manage and view all registered hospital patients.</p>
+    </div>
+</div>
+
+<!-- Search -->
+<div class="patient-search-card">
+
+    <form method="GET" class="row g-3 align-items-center">
+
+        <div class="col-lg-9">
+            <div class="search-input">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control"
+                    placeholder="Search by patient name, ID or phone..."
+                    value="{{ query }}"
+                >
+            </div>
+        </div>
+
+        <div class="col-lg-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">
+                Search
+            </button>
+
+            <a href="{% url 'patient_list' %}" class="btn btn-outline-secondary">
+                Clear
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Patient Table -->
+<div class="patient-table-card">
+
+    <div class="patient-table-heading">
+        <div>
+            <h5>Registered Patients</h5>
+            <p>Patient information and contact details</p>
+        </div>
+
+        <span class="patient-count">
+            {{ patients|length }} Patients
+        </span>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table patient-table">
+
+            <thead>
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Patient Name</th>
+                    <th>Gender</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Blood Group</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for patient in patients %}
+
+                <tr>
+
+                    <td>
+                        <span class="patient-id">
+                            {{ patient.patient_id }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="patient-name">
+                            <div class="patient-avatar">
+                                <i class="bi bi-person"></i>
+                            </div>
+
+                            <strong>{{ patient.get_full_name }}</strong>
+                        </div>
+                    </td>
+
+                    <td>{{ patient.get_gender_display }}</td>
+
+                    <td>{{ patient.phone }}</td>
+
+                    <td>{{ patient.email|default:"-" }}</td>
+
+                    <td>
+                        <span class="blood-group">
+                            {{ patient.blood_group|default:"-" }}
+                        </span>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6" class="text-center py-5">
+                        <i class="bi bi-people empty-icon"></i>
+                        <p class="mt-2 mb-0">No patients found.</p>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+.patient-heading {
+    margin-bottom: 25px;
+}
+
+.patient-heading h2 {
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.patient-heading p {
+    color: #78716C;
+    margin: 0;
+    font-size: 13px;
+}
+
+.patient-search-card,
+.patient-table-card {
+    background: white;
+    border: 1px solid #E7E1D8;
+    border-radius: 13px;
+    margin-bottom: 22px;
+}
+
+.patient-search-card {
+    padding: 22px;
+}
+
+.search-input {
+    position: relative;
+}
+
+.search-input i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #A8A29E;
+}
+
+.search-input input {
+    padding-left: 38px;
+}
+
+.patient-table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px;
+}
+
+.patient-table-heading h5 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.patient-table-heading p {
+    color: #78716C;
+    font-size: 12px;
+    margin: 0;
+}
+
+.patient-count {
+    background: #F3EBDD;
+    color: #8D6845;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.patient-table {
+    margin-bottom: 0;
+}
+
+.patient-table thead th {
+    padding: 15px 18px;
+    white-space: nowrap;
+}
+
+.patient-table tbody td {
+    padding: 16px 18px;
+    white-space: nowrap;
+}
+
+.patient-id {
+    color: #A67C52;
+    font-weight: 700;
+}
+
+.patient-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.patient-avatar {
+    width: 35px;
+    height: 35px;
+    background: #F3EBDD;
+    color: #A67C52;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 16px;
+}
+
+.patient-name strong {
+    font-weight: 600;
+}
+
+.blood-group {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #F8F5EF;
+    color: #8D6845;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.empty-icon {
+    font-size: 30px;
+    color: #A67C52;
+}
+
+</style>
+
+{% endblock %}

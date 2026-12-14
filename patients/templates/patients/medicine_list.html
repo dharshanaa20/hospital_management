@@ -1,0 +1,57 @@
+{% extends 'patients/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Pharmacy - Medicine Inventory</h2>
+     <a href="{% url 'medicine_create' %}" class="btn btn-primary mb-3">
+    + Add Medicine
+</a>
+    <div class="card mt-3">
+        <div class="card-body">
+            {% if medicines %}
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Generic Name</th>
+                        <th>Category</th>
+                        <th>Manufacturer</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Expiry Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medicine in medicines %}
+                    <tr class="{% if medicine.stock <= 10 %}table-danger{% endif %}">
+                        <td>{{ medicine.name }} </td>
+                        <td>{{ medicine.generic_name }}</td>
+                        <td>{{ medicine.category }}</td>
+                        <td>{{ medicine.manufacturer }}</td>
+                        <td>₹{{ medicine.price }}</td>
+                        <td>
+    {{ medicine.stock }}
+    {% if medicine.stock <= 10 %}
+        <span class="badge bg-danger">Low Stock</span>
+    {% endif %}
+</td>
+                        <td>{{ medicine.expiry_date|date:"d-m-Y" }}</td>
+                        <td>
+    <a href="{% url 'medicine_update' medicine.id %}"
+       class="btn btn-sm btn-warning">
+        Edit
+    </a>
+</td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No medicines available.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

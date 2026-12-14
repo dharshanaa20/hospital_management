@@ -1,0 +1,103 @@
+{% extends 'patients/base.html' %}
+
+{% block title %}Staff Management | CarePoint{% endblock %}
+{% block page_title %}Staff Management{% endblock %}
+
+{% block content %}
+
+<div class="page-heading d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Staff Management</h2>
+        <p class="text-muted mb-0">Manage and monitor your hospital workforce.</p>
+    </div>
+    <div>
+        <span class="badge rounded-pill bg-light text-dark px-3 py-2">
+            <i class="bi bi-people me-1"></i>
+            {{ staff_members|length }} Staff Members
+        </span>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm staff-card">
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <div>
+                <h5 class="mb-1">Hospital Staff Directory</h5>
+                <p class="text-muted small mb-0">Staff information and employment status</p>
+            </div>
+            <span class="text-muted small">
+                <i class="bi bi-person-lines-fill me-1"></i>
+                Staff Directory
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle staff-table">
+                <thead>
+                    <tr>
+                        <th>Staff ID</th>
+                        <th>Staff Member</th>
+                        <th>Staff Type</th>
+                        <th>Department</th>
+                        <th>Phone</th>
+                        <th>Qualification</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for staff in staff_members %}
+                    <tr>
+                        <td>
+                            <span class="fw-semibold">{{ staff.staff_id }}</span>
+                        </td>
+
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="staff-avatar">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <span class="fw-semibold">
+                                    {{ staff.user.get_full_name|default:"Name unavailable" }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <td>{{ staff.get_staff_type_display }}</td>
+
+                        <td>{{ staff.department|default:"-" }}</td>
+
+                        <td>{{ staff.phone|default:"-" }}</td>
+
+                        <td>{{ staff.qualification|default:"-" }}</td>
+
+                        <td>
+                            {% if staff.is_active %}
+                                <span class="status-badge status-active">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Active
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-inactive">
+                                    <i class="bi bi-x-circle-fill me-1"></i>Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="bi bi-people display-5 text-muted"></i>
+                            <p class="text-muted mt-2 mb-0">No staff records found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

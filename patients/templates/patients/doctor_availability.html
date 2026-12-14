@@ -1,0 +1,61 @@
+{% extends 'patients/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Doctor Availability</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET">
+                <div class="mb-3">
+                    <label class="form-label">Select Doctor</label>
+                    <select name="doctor" class="form-select" required>
+                        <option value="">Choose Doctor</option>
+                        {% for doctor in doctors %}
+                        <option value="{{ doctor.id }}"
+                            {% if selected_doctor == doctor.id|stringformat:"s" %}
+                            selected
+                            {% endif %}>
+                            {{ doctor }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Select Date</label>
+                    <input type="date"
+                           name="date"
+                           class="form-control"
+                           value="{{ selected_date|default:'' }}"
+                           required>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Check Availability
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if selected_doctor and selected_date %}
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5>Booked Appointments</h5>
+        </div>
+
+        <div class="card-body">
+            {% for appointment in appointments %}
+            <p>
+                {{ appointment.appointment_time }}
+                — {{ appointment.patient }}
+                ({{ appointment.get_status_display }})
+            </p>
+            {% empty %}
+            <p>No appointments booked for this date.</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

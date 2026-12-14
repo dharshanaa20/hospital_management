@@ -1,0 +1,44 @@
+{% extends 'patients/base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <h2>Medical Records</h2>
+
+    <div class="card mt-3">
+        <div class="card-body">
+
+            {% if records %}
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Diagnosis</th>
+                        <th>Treatment</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ record.patient }}</td>
+                        <td>{{ record.doctor }}</td>
+                        <td>{{ record.diagnosis }}</td>
+                        <td>{{ record.treatment }}</td>
+                        <td>{{ record.created_at|date:"d-m-Y" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+            <p>No medical records available.</p>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

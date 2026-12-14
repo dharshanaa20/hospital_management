@@ -1,0 +1,48 @@
+{% extends 'patients/base.html' %}
+
+{% block title %}Ward Management{% endblock %}
+
+{% block content %}
+
+<h2>Ward Management</h2>
+
+<div class="card shadow-sm mt-3">
+    <div class="card-body">
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Ward Number</th>
+                    <th>Ward Type</th>
+                    <th>Department</th>
+                    <th>Capacity</th>
+                    <th>Available Beds</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ward in wards %}
+                <tr>
+                    <td>{{ ward.ward_number }}</td>
+                    <td>{{ ward.ward_type }}</td>
+                    <td>{{ ward.department|default:"—" }}</td>
+                    <td>{{ ward.capacity }}</td>
+                    <td>{{ ward.available_beds }}</td>
+                    <td>
+                        {% if ward.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No ward records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

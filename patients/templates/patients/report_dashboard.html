@@ -1,0 +1,80 @@
+{% extends 'patients/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>Hospital Reports Dashboard</h2>
+    <a href="{% url 'export_reports_excel' %}"
+   class="btn btn-success mb-3">
+    Download Excel Report
+</a>
+    <p class="text-muted">Overview of hospital activities and records.</p>
+
+    <div class="row mt-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5>Total Patients</h5>
+                    <h2>{{ total_patients }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5>Total Appointments</h5>
+                    <h2>{{ total_appointments }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5>Medical Records</h5>
+                    <h2>{{ total_medical_records }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h5>Total Prescriptions</h5>
+                    <h2>{{ total_prescriptions }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <h5>Total Medicines</h5>
+                    <h2>{{ total_medicines }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5>Low Stock Medicines</h5>
+                    <h2>{{ low_stock_medicines }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <h5>Total Invoices</h5>
+                    <h2>{{ total_invoices }}</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

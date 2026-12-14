@@ -1,0 +1,468 @@
+{% extends 'patients/base.html' %}
+
+{% block title %}Dashboard | CarePoint ERP{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Home / Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-heading">
+    <div>
+        <h2>Hospital Overview</h2>
+        <p>Welcome back! Here's what's happening at your hospital today.</p>
+    </div>
+    <a href="{% url 'appointment_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> New Appointment
+    </a>
+</div>
+
+<!-- Statistics -->
+<div class="row g-4 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-value">{{ total_patients }}</div>
+            <div class="stat-note">Registered patients</div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-person-badge"></i>
+            </div>
+            <div class="stat-label">Total Doctors</div>
+            <div class="stat-value">{{ total_doctors }}</div>
+            <div class="stat-note">Medical professionals</div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="stat-label">Appointments</div>
+            <div class="stat-value">{{ total_appointments }}</div>
+            <div class="stat-note">Total appointments</div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-hospital"></i>
+            </div>
+            <div class="stat-label">Total Wards</div>
+            <div class="stat-value">{{ total_wards }}</div>
+            <div class="stat-note">Hospital wards</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Main Dashboard -->
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-7">
+        <div class="dashboard-panel h-100">
+            <div class="panel-heading">
+                <div>
+                    <h5>Appointment Overview</h5>
+                    <p>Appointment status distribution</p>
+                </div>
+                <i class="bi bi-bar-chart-line"></i>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="appointmentChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="dashboard-panel h-100">
+            <div class="panel-heading">
+                <div>
+                    <h5>Quick Actions</h5>
+                    <p>Frequently used operations</p>
+                </div>
+                <i class="bi bi-lightning-charge"></i>
+            </div>
+
+            <div class="quick-actions">
+
+                <a href="{% url 'patient_list' %}">
+                    <span class="action-icon">
+                        <i class="bi bi-person-plus"></i>
+                    </span>
+                    <span>
+                        <strong>Patient Management</strong>
+                        <small>View registered patients</small>
+                    </span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a href="{% url 'appointment_list' %}">
+                    <span class="action-icon">
+                        <i class="bi bi-calendar2-check"></i>
+                    </span>
+                    <span>
+                        <strong>Appointments</strong>
+                        <small>Manage appointments</small>
+                    </span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a href="{% url 'invoice_list' %}">
+                    <span class="action-icon">
+                        <i class="bi bi-receipt"></i>
+                    </span>
+                    <span>
+                        <strong>Billing & Payments</strong>
+                        <small>View hospital invoices</small>
+                    </span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                <a href="{% url 'medical_record_list' %}">
+                    <span class="action-icon">
+                        <i class="bi bi-file-medical"></i>
+                    </span>
+                    <span>
+                        <strong>Medical Records</strong>
+                        <small>Access patient records</small>
+                    </span>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Recent Appointments -->
+<div class="dashboard-panel mb-4">
+
+    <div class="panel-heading">
+        <div>
+            <h5>Recent Appointments</h5>
+            <p>Latest scheduled appointments</p>
+        </div>
+
+        <a href="{% url 'appointment_list' %}" class="view-all">
+            View All <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table dashboard-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for appointment in recent_appointments %}
+                <tr>
+                    <td>
+                        <strong>{{ appointment.patient }}</strong>
+                    </td>
+                    <td>{{ appointment.doctor }}</td>
+                    <td>{{ appointment.appointment_date }}</td>
+                    <td>{{ appointment.appointment_time }}</td>
+                    <td>
+                        <span class="status-badge">
+                            {{ appointment.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-4">
+                        No appointments available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- Recent Patients -->
+<div class="dashboard-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h5>Recently Registered Patients</h5>
+            <p>Latest patient registrations</p>
+        </div>
+
+        <a href="{% url 'patient_list' %}" class="view-all">
+            View All <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table dashboard-table">
+            <thead>
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Patient Name</th>
+                    <th>Phone</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for patient in recent_patients %}
+                <tr>
+                    <td>{{ patient.patient_id }}</td>
+                    <td>
+                        <strong>{{ patient.first_name }} {{ patient.last_name }}</strong>
+                    </td>
+                    <td>{{ patient.phone }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center py-4">
+                        No patients registered yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{{ appointment_chart_data|json_script:"appointment-chart-data" }}
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.dashboard-heading h2 {
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.dashboard-heading p,
+.panel-heading p {
+    color: #78716C;
+    margin: 0;
+    font-size: 13px;
+}
+
+.stat-card,
+.dashboard-panel {
+    background: #FFFFFF;
+    border: 1px solid #E7E1D8;
+    border-radius: 14px;
+    padding: 22px;
+    height: 100%;
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    background: #F3EBDD;
+    color: #A67C52;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+.stat-label {
+    color: #78716C;
+    font-size: 14px;
+}
+
+.stat-value {
+    font-size: 30px;
+    font-weight: 700;
+    color: #292524;
+    margin: 5px 0;
+}
+
+.stat-note {
+    color: #78716C;
+    font-size: 12px;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.panel-heading h5 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.panel-heading > i {
+    color: #A67C52;
+    font-size: 22px;
+}
+
+.chart-container {
+    height: 260px;
+    position: relative;
+}
+
+.quick-actions a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-decoration: none;
+    color: #292524;
+    padding: 13px 0;
+    border-bottom: 1px solid #E7E1D8;
+}
+
+.quick-actions a:last-child {
+    border-bottom: none;
+}
+
+.action-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F3EBDD;
+    color: #A67C52;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.quick-actions strong {
+    display: block;
+    font-size: 13px;
+}
+
+.quick-actions small {
+    color: #78716C;
+    font-size: 11px;
+}
+
+.quick-actions .bi-chevron-right {
+    margin-left: auto;
+    color: #A8A29E;
+}
+
+.view-all {
+    color: #A67C52;
+    font-size: 13px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.dashboard-table {
+    margin-bottom: 0;
+    font-size: 13px;
+}
+
+.dashboard-table thead th {
+    background: #F8F5EF;
+    color: #78716C;
+    font-weight: 600;
+    border-bottom: 1px solid #E7E1D8;
+    padding: 13px;
+    white-space: nowrap;
+}
+
+.dashboard-table tbody td {
+    padding: 14px 13px;
+    vertical-align: middle;
+    color: #57534E;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #F3EBDD;
+    color: #8B633C;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+@media (max-width: 576px) {
+    .dashboard-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const chartElement = document.getElementById('appointmentChart');
+const chartDataElement = document.getElementById('appointment-chart-data');
+
+if (chartElement && chartDataElement) {
+    const appointmentData = JSON.parse(chartDataElement.textContent);
+
+    new Chart(chartElement, {
+        type: 'doughnut',
+        data: {
+            labels: appointmentData.map(item => item.label),
+            datasets: [{
+                data: appointmentData.map(item => item.total),
+                backgroundColor: [
+                    '#A67C52',
+                    '#D6B98C',
+                    '#16A34A',
+                    '#D97706',
+                    '#78716C'
+                ],
+                borderWidth: 0,
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 18
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}
